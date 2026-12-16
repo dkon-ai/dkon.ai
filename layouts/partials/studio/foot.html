@@ -1,0 +1,11 @@
+{{- /* DKON STUDIOS: the footer (crew C), sketch A's: the place, the line, the links out. Words from the copy. */ -}}
+{{- $c := index hugo.Data.copy "1" -}}
+<footer class="studio-foot">
+  <div class="studio-foot-in">
+    <span>{{ $c.foot.left }}</span>
+    <span>{{ $c.foot.right }}</span>
+    <span class="studio-foot-links">
+      {{- range $i, $k := slice "youtube" "patreon" "mail" }}{{ $l := index $c.links $k }}{{ if $i }} · {{ end }}<a href="{{ $l.href }}"{{ if hasPrefix $l.href "http" }} rel="noopener"{{ end }}>{{ $l.label }}</a>{{ end -}}
+    </span>
+  </div>
+</footer>

@@ -1,0 +1,41 @@
+{{- /* DKON STUDIOS: every page's head (crew C). Meta and title, favicon, tokens, the header's CSS, the base, then the header's deferred script.
+       Every site path goes through relURL with no leading slash, so one build lands under any base path. */ -}}
+{{- $c := index hugo.Data.copy "1" -}}
+{{- $name := .Title -}}
+{{- if and (eq .Kind "section") (eq .Section "posts") }}{{ $name = "Letters from the Glass" }}{{ end -}}
+{{- if eq .Kind "404" }}{{ $name = "Not in the tree" }}{{ end -}}
+{{- $title := printf "%s · %s" $name site.Title -}}
+{{- if .IsHome }}{{ $title = $c.meta.title }}{{ end -}}
+{{- $desc := $c.meta.description -}}
+{{- with .Params.summary }}{{ $desc = . }}{{ else }}{{ with .Description }}{{ $desc = . }}{{ end }}{{ end -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title{{ if .IsHome }}{{ end }}>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<meta name="theme-color" content="#1b1f23">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:image" content="{{ "studio/og.png" | absURL }}">
+<meta property="og:type" content="{{ if and .IsPage (eq .Section "posts") }}article{{ else }}website{{ end }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" href="{{ "posts/index.xml" | relURL }}" title="Letters from the Glass">
+<link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
+<link rel="preload" href="{{ "studio/fonts/archivo-wdth-wght.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "studio/fonts/montserrat-wght.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ "studio/tokens.css" | relURL }}">
+<link rel="stylesheet" href="{{ "studio/header.css" | relURL }}">
+<style>
+/* the part every page shows: the footer. A page's own CSS may override.
+   Lengths are times --k, the landing's wall scale (stage.css); elsewhere it is 1. */
+/* the footer stands on its own ground (the earth, mostly opaque, a hairline on top), above the eye, so its words hold 4.5:1 or better */
+.studio-foot { position: relative; z-index: 2; background: rgba(38, 31, 25, .94); padding: calc(60px * var(--k, 1)) 0 calc(90px * var(--k, 1)); border-top: 1px solid var(--rule); font: 500 calc(12px * var(--k, 1))/1.8 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+.studio-foot-in { max-width: calc(1120px * var(--k, 1)); margin: 0 auto; padding: 0 clamp(18px * var(--k, 1), 4vw, 48px * var(--k, 1)); display: flex; justify-content: space-between; gap: calc(8px * var(--k, 1)) calc(20px * var(--k, 1)); flex-wrap: wrap; }
+.studio-foot a { color: var(--amber2); text-decoration: none; display: inline-block; padding: calc(12px * var(--k, 1)) 0; margin: calc(-12px * var(--k, 1)) 0; }
+.studio-foot a:hover, .studio-foot a:focus-visible { color: var(--ink); }
+/* a thumb's target: on touch every footer link is at least 44 px each way (padding, not size: the line keeps its look) */
+@media (pointer: coarse) { .studio-foot a { padding: 12px 6px; margin: -12px -6px; } }
+</style>
+<meta name="studio-base" content="{{ "" | relURL }}">
+<script src="{{ "studio/header.js" | relURL }}" defer></script>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The eye</title>
+<link rel="icon" href="data:,">
+<style>
+  /* MIST (brand/mist.css): lavender-dusk paper, cream ink, and the one amber accent, which is the eye */
+  :root { --paper:#1b1a22; --panel:#1f1e27; --band:#0d0c11; --ink:#e2dbcb; --ink2:#b5ae9f; --pencil:#8a8699; --rule:#2e2c3a; --rule2:#3a3848; --accent:#e6a14d;
+    --time:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif; --mono:ui-monospace,"SF Mono",Menlo,monospace; }
+  html, body { margin:0; height:100%; background:var(--band); overflow:hidden; -webkit-tap-highlight-color:transparent; }
+  canvas { display:block; position:fixed; inset:0; width:100vw; height:100vh; touch-action:none; }
+  #labels { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .lb { position:absolute; left:0; top:0; font:clamp(10px, 0.8vh, 16px)/1.3 var(--mono); color:var(--ink); letter-spacing:.1em; white-space:nowrap; opacity:0; will-change:transform,opacity; }
+  .lb::before { content:""; position:absolute; left:-10px; top:4px; width:5px; height:5px; border-radius:50%; background:var(--accent); box-shadow:0 0 6px var(--accent); }
+  .lb i { display:block; font-style:normal; color:var(--pencil); font-size:.8em; letter-spacing:.16em; }
+  #cap { position:fixed; left:18px; top:14px; font:clamp(10px, 0.85vh, 16px) var(--mono); letter-spacing:.16em; color:var(--pencil); opacity:.7; pointer-events:none; }
+  #aim { position:fixed; left:18px; bottom:18px; padding:12px 14px; background:rgba(13,12,17,.82); border:1px solid var(--rule2); border-radius:8px; font:clamp(11px, 1vh, 17px)/1.5 var(--mono); color:var(--ink2); z-index:5; }
+  #skin { position:fixed; right:18px; bottom:18px; width:min(300px, 80vw); padding:12px 14px; background:rgba(13,12,17,.88); border:1px solid var(--rule2); border-radius:8px; font:clamp(11px, 1vh, 17px)/1.5 var(--mono); color:var(--ink2); z-index:6; }
+  #skin b { color:var(--accent); letter-spacing:.2em; font-weight:normal; } #skin i { color:var(--pencil); font-style:normal; }
+  #skin fieldset { border:1px solid var(--rule2); border-radius:6px; margin:8px 0; padding:4px 10px 6px; } #skin legend { color:var(--pencil); padding:0 4px; }
+  #skin label { display:flex; align-items:center; gap:8px; margin:4px 0; } #skin input[type=range] { flex:1; accent-color:var(--accent); } #skin output { width:2.6em; text-align:right; color:var(--ink); }
+  #skin input[type=color] { width:44px; height:24px; padding:0; border:1px solid var(--rule2); background:none; }
+  #skin button { background:var(--panel); color:var(--ink2); border:1px solid var(--rule2); border-radius:4px; font:inherit; cursor:pointer; margin-top:4px; }
+  /* ?bg=1, behind a glass (bg.js): nothing of its own to see or catch, every pointer goes through to the glass's own handling */
+  html.bg, html.bg body, html.bg canvas { pointer-events:none; user-select:none; -webkit-user-select:none; cursor:default; }
+  html.bg body { background:#261f19; }   /* page one's ground bottom, until the first frame */
+  html.bg #labels, html.bg #cap, html.bg #aim, html.bg #skin, html.bg #voice { display:none !important; }
+  #voice { position:fixed; right:18px; top:18px; width:min(300px, 80vw); max-height:92vh; overflow:auto; padding:12px 14px; background:rgba(13,12,17,.88); border:1px solid var(--rule2); border-radius:8px; font:clamp(11px, 1vh, 17px)/1.5 var(--mono); color:var(--ink2); z-index:6; }
+  #voice b { color:var(--accent); letter-spacing:.2em; font-weight:normal; } #voice i { color:var(--pencil); font-style:normal; }
+  #voice fieldset { border:1px solid var(--rule2); border-radius:6px; margin:8px 0; padding:4px 10px 6px; } #voice legend { color:var(--pencil); padding:0 4px; }
+  #voice label { display:flex; align-items:center; gap:8px; margin:3px 0; } #voice input[type=range] { flex:1; accent-color:var(--accent); } #voice output { width:3.4em; text-align:right; color:var(--ink); }
+  #voice button { background:var(--panel); color:var(--ink2); border:1px solid var(--rule2); border-radius:4px; font:inherit; cursor:pointer; margin-top:4px; } #voice pre { color:var(--ink); white-space:pre-wrap; margin:6px 0 0; }
+  /* ?capture=1 (capture.js): the canvas and the labels are the frame (eye.js places them); the guide outlines it; the panel sits at the right */
+  html.cap .lb { font-size:var(--cap-lb); }
+  html.cap .lb::before { left:-1em; top:.4em; width:.5em; height:.5em; box-shadow:0 0 .6em var(--accent); }
+  #capGuide { position:fixed; pointer-events:none; outline:1px dashed color-mix(in srgb, var(--accent) 55%, transparent); z-index:4; }
+  #capGuide::after { content:attr(data-size); position:absolute; left:0; bottom:100%; padding-bottom:6px; font:11px var(--mono); letter-spacing:.12em; color:var(--pencil); white-space:nowrap; }
+  #capture { position:fixed; right:18px; top:18px; width:300px; max-height:calc(100vh - 36px); overflow:auto; box-sizing:border-box; padding:12px 14px; background:rgba(13,12,17,.92); border:1px solid var(--rule2); border-radius:8px; font:12px/1.5 var(--mono); color:var(--ink2); z-index:6; }
+  #capture b { color:var(--accent); letter-spacing:.2em; font-weight:normal; } #capture i { color:var(--pencil); font-style:normal; }
+  #capture fieldset { border:1px solid var(--rule2); border-radius:6px; margin:8px 0; padding:4px 10px 6px; } #capture legend { color:var(--pencil); padding:0 4px; }
+  #capture label { display:flex; align-items:center; gap:8px; margin:3px 0; } #capture input[type=range] { flex:1; min-width:70px; accent-color:var(--accent); } #capture output { width:3.2em; text-align:right; color:var(--ink); }
+  #capture select, #capture button { background:var(--panel); color:var(--ink2); border:1px solid var(--rule2); border-radius:4px; font:inherit; cursor:pointer; margin-top:4px; }
+  #capture pre { color:var(--ink); white-space:pre-wrap; word-break:break-all; margin:6px 0 0; font:inherit; }
+  #aim b { color:var(--accent); letter-spacing:.2em; font-weight:normal; }
+  #aim pre { margin:6px 0 10px; color:var(--ink); font:inherit; }
+  #aim label { display:block; margin:4px 0; }
+  #aim input { width:5.5em; background:var(--panel); color:var(--ink); border:1px solid var(--rule2); border-radius:4px; font:inherit; padding:1px 4px; }
+  #aim button { background:var(--panel); color:var(--ink2); border:1px solid var(--rule2); border-radius:4px; font:inherit; cursor:pointer; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="cap">DKON · THE EYE</div>
+<script type="module" src="./eye.js?v=26"></script>
+</body>
+</html>

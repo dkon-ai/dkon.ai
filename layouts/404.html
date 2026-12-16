@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-page="inner">
+<head>
+{{ partial "studio/head.html" . }}
+<link rel="stylesheet" href="{{ "studio/inner.css" | relURL }}">
+</head>
+<body>
+{{ partial "studio/header.html" . }}
+<main class="inner index lost" id="main">
+  <header class="index-head">
+    <p class="kicker">404</p>
+    <h1 class="title">Not in<br>the tree<i class="ember" aria-hidden="true"></i></h1>
+    <p class="index-lede">There's no page at this address. The letters are all here, and the tree is on the home page.</p>
+    <div class="ctas">
+      <a class="btn" href="{{ "posts/" | relURL }}">Read the letters</a>
+      <a class="btn ghost" href="{{ "" | relURL }}">Home</a>
+    </div>
+  </header>
+</main>
+{{ partial "studio/foot.html" . }}
+</body>
+</html>

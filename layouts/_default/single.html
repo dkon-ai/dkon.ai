@@ -1,0 +1,39 @@
+<!doctype html>
+{{- $isLetter := eq .Section "posts" }}
+<html lang="en" data-page="inner"{{ if $isLetter }} data-section="about"{{ end }}>
+<head>
+{{ partial "studio/head.html" . }}
+<link rel="stylesheet" href="{{ "studio/inner.css" | relURL }}">
+</head>
+<body>
+{{ partial "studio/header.html" . }}
+<main class="inner letter" id="main">
+  <header class="letter-head">
+    <div class="letter-meta">
+      {{- if $isLetter }}
+      <a class="back" href="{{ "posts/" | relURL }}"><span aria-hidden="true">&larr;</span> All letters</a>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+      {{ with .Params.categories }}{{ $cat := index . 0 }}<a class="cat" href="{{ (printf "categories/%s/" (urlize $cat)) | relURL }}">{{ $cat }}</a>{{ end }}
+      <span>{{ .ReadingTime }} min read</span>
+      {{- else }}
+      <a class="back" href="{{ "" | relURL }}"><span aria-hidden="true">&larr;</span> Home</a>
+      {{- end }}
+    </div>
+    <h1 class="title">{{ .Title }}<i class="ember" aria-hidden="true"></i></h1>
+    {{ with .Params.summary }}<p class="letter-lede">{{ . }}</p>{{ end }}
+    {{ with .Params.author }}<p class="letter-by">{{ . }}</p>{{ end }}
+  </header>
+  <article class="prose">
+    {{ .Content }}
+  </article>
+  {{- if $isLetter }}
+  {{- $pages := (where site.RegularPages "Section" "posts").ByDate }}{{/* on a date-ascending list, Next is the older page */}}
+  <nav class="letter-pager" aria-label="More letters">
+    {{ with $pages.Next . }}<a class="card" href="{{ .RelPermalink }}"><span class="card-k">&larr; Older</span><span class="card-t">{{ .Title }}</span><span class="card-d">{{ .Date.Format "Jan 2, 2006" }}</span></a>{{ else }}<span></span>{{ end }}
+    {{ with $pages.Prev . }}<a class="card card-next" href="{{ .RelPermalink }}"><span class="card-k">Newer &rarr;</span><span class="card-t">{{ .Title }}</span><span class="card-d">{{ .Date.Format "Jan 2, 2006" }}</span></a>{{ end }}
+  </nav>
+  {{- end }}
+</main>
+{{ partial "studio/foot.html" . }}
+</body>
+</html>

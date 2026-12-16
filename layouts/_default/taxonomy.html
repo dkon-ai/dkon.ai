@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-page="inner" data-section="about">
+<head>
+{{ partial "studio/head.html" . }}
+<link rel="stylesheet" href="{{ "studio/inner.css" | relURL }}">
+</head>
+<body>
+{{ partial "studio/header.html" . }}
+<main class="inner index" id="main">
+  <header class="index-head">
+    <p class="kicker">Letters from the Glass</p>
+    <h1 class="title">{{ .Title }}<i class="ember" aria-hidden="true"></i></h1>
+    <p class="index-lede">Every letter, filed. <a href="{{ "posts/" | relURL }}">All letters by year &rarr;</a></p>
+  </header>
+  {{- if eq .Kind "taxonomy" }}
+  <section class="year" aria-label="{{ .Title }}">
+    <h2 class="year-mark">{{ len .Data.Terms }}</h2>
+    <ol class="rows">
+      {{- range .Data.Terms.ByCount }}
+      <li>
+        <a class="row" href="{{ .Page.RelPermalink }}">
+          <span class="row-date">{{ .Count }}</span>
+          <span class="row-main"><span class="row-title">{{ .Page.Title }}</span>{{ with index .Pages 0 }}<span class="row-sum">Latest: {{ .Title }}</span>{{ end }}</span>
+          <span class="row-cat">{{ if eq .Count 1 }}letter{{ else }}letters{{ end }}</span>
+        </a>
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- else }}
+  {{- range .Pages.ByDate.Reverse.GroupByDate "2006" }}
+  <section class="year" aria-label="{{ .Key }}">
+    <h2 class="year-mark">{{ .Key }}</h2>
+    <ol class="rows">
+      {{- range .Pages }}
+      <li>
+        <a class="row" href="{{ .RelPermalink }}">
+          <time class="row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+          <span class="row-main"><span class="row-title">{{ .Title }}</span>{{ with .Params.summary }}<span class="row-sum">{{ . | truncate 160 }}</span>{{ end }}</span>
+          <span class="row-cat">{{ with .Params.categories }}{{ index . 0 }}{{ end }}</span>
+        </a>
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+  {{- end }}
+</main>
+{{ partial "studio/foot.html" . }}
+</body>
+</html>

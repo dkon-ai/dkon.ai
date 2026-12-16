@@ -1,0 +1,177 @@
+{{- $c := index hugo.Data.copy "1" -}}
+<!doctype html>
+<html lang="en" data-page="home">
+<head>
+{{ partial "studio/head.html" . }}
+<link rel="preload" href="{{ "studio/fonts/archivo-wdth-wght.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ "studio/stage.css" | relURL }}">
+{{- /* the slides' words wait for stage.js to bring them in (not under reduced motion); if it never runs, they show after 4 s */}}
+<script>(function (r) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; r.classList.add('js-rise'); setTimeout(function () { if (!window.__stage) r.classList.remove('js-rise'); }, 4000); })(document.documentElement)</script>
+</head>
+<body>
+{{ partial "studio/header.html" . }}
+
+<!-- the eye: sketch A's, fixed and central behind every slide, fed the pointer by stage.js -->
+<iframe class="eye" data-src="{{ "studio/eye/index.html?bg=1&site=1" | relURL }}" title="The eye" tabindex="-1" aria-hidden="true"></iframe>
+
+<!-- five slides, side by side, one viewport each: home, principles, properties, history, about. Every slide is one frame (.sl): a head (kicker,
+     title) and a body, on the same gutter and type scale. Its words (.in) come in, in reading order, when it arrives. data-slide is its hash. -->
+<main class="deck" id="page" aria-roledescription="carousel">
+<div class="track">
+
+  {{- /* 1, home: the left is editorial (the title, the subtitle, Boot Day as a museum plate); the right is the story, the ways in, the cue on */}}
+  <section class="slide s-home" data-slide="home" aria-roledescription="slide" aria-label="1 of 5">
+    <div class="sl home">
+      <div class="home-left">
+        <h1 class="hero in">{{ partial "studio/stop.html" $c.home.title }}<i class="ember" aria-hidden="true"></i></h1>
+        <p class="sub in">{{ $c.home.subtitle }}</p>
+        {{- with $c.home.bootday }}
+        <dl class="plate in">
+          <dt class="mono">{{ .label }}</dt>
+          <dd class="plate-when">{{ .date }}<span aria-hidden="true"> · </span>{{ .time }}</dd>
+          <dd>{{ .place }}</dd>
+          {{- with .gps }}<dd class="plate-gps mono">{{ . }}</dd>{{ end }}
+        </dl>
+        {{- end }}
+      </div>
+      <div class="home-right">
+        <div class="glass home-glass">
+        <div class="story">
+          {{- range $c.home.story }}
+          <p class="in">{{ . }}</p>
+          {{- end }}
+        </div>
+        <div class="ctas in">
+          {{- /* each way in is two lines: a small line that says what you do, and the place by name (Rick, Dec 6 2026) */}}
+          <a class="btn two" href="{{ $c.links.patreon.href }}" target="_blank" rel="noopener"><span class="bt">{{ $c.home.cta.patreon.top }}</span><span class="bn">{{ $c.home.cta.patreon.name }}</span></a>
+          <a class="btn two ghost" href="{{ $c.links.youtube.href }}" target="_blank" rel="noopener"><span class="bt">{{ $c.home.cta.youtube.top }}</span><span class="bn"><span class="tri" aria-hidden="true"></span>{{ $c.home.cta.youtube.name }}</span></a>
+        </div>
+        </div>
+        <a class="cue in" href="#principles" data-to="principles"><span>{{ $c.home.scroll }}</span><i aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </section>
+
+  {{- /* 2, principles: side by side, each numbered; the row takes its count from the copy (five since Dec 6 2026) */}}
+  <section class="slide s-principles" data-slide="principles" aria-roledescription="slide" aria-label="2 of 5">
+    <div class="sl">
+      <header class="sh">
+        <p class="kicker in">{{ $c.principles.kicker }}</p>
+        <h2 class="title in">{{ partial "studio/stop.html" $c.principles.title }}<i class="ember" aria-hidden="true"></i></h2>
+      </header>
+      <ol class="row4" data-n="{{ len $c.principles.items }}">
+        {{- range $i, $t := $c.principles.items }}
+        <li class="item in"><span class="num mono">0{{ add $i 1 }}</span><h3>{{ $t.title }}</h3><p>{{ $t.body }}</p></li>
+        {{- end }}
+      </ol>
+    </div>
+  </section>
+
+  {{- /* 3, properties: the two cards, each a 16:9 picture over its words, then the Patreon line */}}
+  <section class="slide s-properties" data-slide="properties" aria-roledescription="slide" aria-label="3 of 5">
+    <div class="sl">
+      <header class="sh">
+        <p class="kicker in">{{ $c.properties.kicker }}</p>
+        <h2 class="title in">{{ partial "studio/stop.html" $c.properties.title }}<i class="ember" aria-hidden="true"></i></h2>
+      </header>
+      <div class="cards">
+        {{- range $c.properties.items }}
+        {{- /* a card's link: a path is the site's (relURL, under any base), a scheme (https:, mailto:) is kept as given; empty is no link */ -}}
+        {{- $href := .href -}}
+        {{- if and $href (not (findRE `^([a-zA-Z][a-zA-Z0-9+.-]*:|#)` $href)) }}{{ $href = strings.TrimLeft "/" $href | relURL }}{{ end }}
+        <article class="card in scene-{{ .key }}" data-key="{{ .key }}">
+          {{- /* the picture, 16:9 and uncropped (its title is in the art): a clip plays muted and looped over its still, which is its poster */}}
+          <div class="card-media" aria-hidden="true">
+            {{- if .video }}<video class="card-img" src="{{ .video | relURL }}" poster="{{ .image | relURL }}" muted loop playsinline preload="none"></video>
+            {{- else }}<img class="card-img" src="{{ .image | relURL }}" alt="" loading="lazy" decoding="async">{{ end }}
+          </div>
+          <div class="card-text">
+            <span class="card-tag mono">{{ .tag }}</span>
+            <h3>{{ .title_html | safeHTML }}</h3>
+            <p class="card-line">{{ .line }}</p>
+            <p class="card-body">{{ .body }}</p>
+            <a class="card-link mono"{{ with $href }} href="{{ . }}"{{ end }}><span>{{ .cta }}</span><span class="arr" aria-hidden="true"> &rarr;</span></a>
+          </div>
+        </article>
+        {{- end }}
+      </div>
+      <div class="patreon in">
+        <p>{{ $c.properties.patreon.line }}</p>
+        <a class="btn" href="{{ $c.links.patreon.href }}" target="_blank" rel="noopener">{{ $c.properties.patreon.cta }}</a>
+      </div>
+    </div>
+  </section>
+
+  {{- /* 4, history: seven moments on one line, read left to right (on the phone, top to bottom) */}}
+  <section class="slide s-history" data-slide="history" aria-roledescription="slide" aria-label="4 of 5">
+    <div class="sl">
+      <header class="sh">
+        <p class="kicker in">{{ $c.history.kicker }}</p>
+        <h2 class="title in">{{ partial "studio/stop.html" $c.history.title }}<i class="ember" aria-hidden="true"></i></h2>
+      </header>
+      <div class="timeline"><i class="tl-line" aria-hidden="true"></i>
+      <ol>
+        {{- range $c.history.items }}
+        <li class="moment in"><span class="when mono"><span class="when-t">{{ .when }}</span></span><i class="node" aria-hidden="true"></i><h3>{{ .title }}</h3><p>{{ .body }}</p></li>
+        {{- end }}
+      </ol></div>
+    </div>
+  </section>
+
+  {{- /* 5, about: the two of us, the pinned posts, all posts, the footer */}}
+  <section class="slide s-about" data-slide="about" aria-roledescription="slide" aria-label="5 of 5">
+    <div class="sl">
+      <header class="sh">
+        <p class="kicker in">{{ $c.about.kicker }}</p>
+        <h2 class="title in">{{ partial "studio/stop.html" $c.about.title }}<i class="ember" aria-hidden="true"></i></h2>
+      </header>
+      <div class="about-grid">
+        <div class="people">
+          {{- range $c.about.people }}
+          <article class="item in"><h3>{{ .name }}</h3><div class="bio">{{ range .paras }}<p>{{ . }}</p>{{ end }}</div></article>
+          {{- end }}
+        </div>
+        <div class="letters">
+          {{- /* the letters: a head on the same line as the first person's name, one glass holds them all: two pinned (newest first, each starred in its own frame), then the latest of the rest, and the way to all of them */}}
+          <div class="letters-head in"><h3>{{ $c.about.letters_title }}</h3></div>
+          <div class="letters-box in">
+            {{- range $c.about.pinned }}
+            {{- with site.GetPage (printf "posts/%s" .) }}
+            <a class="post pin" href="{{ .RelPermalink }}">
+              <span class="post-meta mono"><i class="star" aria-hidden="true">★</i>{{ .Date.Format "Jan 2, 2006" }}</span>
+              <h3>{{ .Title }}</h3>
+              {{- with .Params.summary | default .Description }}<p>{{ . }}</p>{{ end }}
+            </a>
+            {{- end }}
+            {{- end }}
+          {{- $rest := slice }}
+          {{- range (where site.RegularPages "Section" "posts").ByDate.Reverse }}{{ if not (in $c.about.pinned .File.ContentBaseName) }}{{ $rest = $rest | append . }}{{ end }}{{ end }}
+          <ol class="earlier">
+            {{- range first $c.about.earlier_count $rest }}
+            <li><a href="{{ .RelPermalink }}"><time class="mono" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time><span>{{ .Title }}</span></a></li>
+            {{- end }}
+          </ol>
+          <p class="all"><a class="btn ghost" href="{{ "posts/" | relURL }}">{{ $c.about.more }}</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {{ partial "studio/foot.html" . }}
+  </section>
+
+</div>
+</main>
+
+<!-- the slide indicator: where you are, and a way to go anywhere -->
+<nav class="dots" aria-label="slides">
+  <button class="dots-step" type="button" data-step="-1" aria-label="Previous slide"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg></button>
+  {{- range slice "home" "principles" "properties" "history" "about" }}
+  <button class="dot" type="button" data-go="{{ . }}" aria-label="{{ index $c.nav . }}" title="{{ index $c.nav . }}"><i></i></button>
+  {{- end }}
+  <button class="dots-step" type="button" data-step="1" aria-label="Next slide"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+</nav>
+
+<script src="{{ "studio/vendor/gsap.min.js" | relURL }}"></script>
+<script type="module" src="{{ "studio/stage.js" | relURL }}"></script>
+</body>
+</html>

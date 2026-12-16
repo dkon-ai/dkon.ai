@@ -1,0 +1,19 @@
+/* DKON STUDIOS: the one palette and type, from sketch A (dkon-ai-front-door, LINTEL, Nov 30 2026): page one's ground, the glass's type, the eye's amber.
+   Every studio stylesheet reads these; none redefines them. Font URLs are relative to this file, so the site works under any base path. */
+@font-face { font-family: Archivo; src: url(fonts/archivo-wdth-wght.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: Montserrat; src: url(fonts/montserrat-wght.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Montserrat; src: url(fonts/montserrat-italic-wght.woff2) format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: Plex; src: url(fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Plex; src: url(fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  --slate: #1b1f23; --earth: #261f19; --amber: #db8c3d; --amber2: #f0b46e;
+  --ink: #e8e1d2; --ink2: #b9b1a2; --pencil: #847d73; --rule: rgba(219,140,61,.22); --card: rgba(255,240,220,.035);
+  --display: Archivo, "Helvetica Neue", sans-serif; --text: Montserrat, -apple-system, sans-serif; --mono: Plex, ui-monospace, Menlo, monospace;
+  --dots: radial-gradient(1px 1px at 12px 12px, rgba(219,140,61,.13) 1px, transparent 1.5px) 0 0 / 24px 24px;
+  --ground: linear-gradient(180deg, var(--slate) 0%, var(--earth) 100%);
+  --head-h: 51px;   /* the header's height on the page (header.css owns the real value and sets it here); everything under the header offsets by it */
+}
+html { background: var(--earth); color-scheme: dark; }
+body { margin: 0; color: var(--ink); font: 400 17px/1.65 var(--text); -webkit-font-smoothing: antialiased; }
+::selection { background: rgba(219,140,61,.35); color: var(--ink); }

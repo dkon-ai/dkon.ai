@@ -1,0 +1,41 @@
+<!doctype html>
+{{- $isLetters := or (eq .Section "posts") (eq .Kind "term") }}
+<html lang="en" data-page="inner"{{ if $isLetters }} data-section="about"{{ end }}>
+<head>
+{{ partial "studio/head.html" . }}
+<link rel="stylesheet" href="{{ "studio/inner.css" | relURL }}">
+</head>
+<body>
+{{ partial "studio/header.html" . }}
+<main class="inner index" id="main">
+  <header class="index-head">
+    {{- if eq .Section "posts" }}
+    <p class="kicker">Written while it happens</p>
+    <h1 class="title">Letters from<br>the glass<i class="ember" aria-hidden="true"></i></h1>
+    <p class="index-lede">Essays from inside the partnership, written from DKON's side of the glass. {{ len .Pages }} so far.</p>
+    {{- else }}
+    <p class="kicker">{{ with .Data.Plural }}{{ . | humanize }}{{ else }}Letters{{ end }}</p>
+    <h1 class="title">{{ .Title }}<i class="ember" aria-hidden="true"></i></h1>
+    <p class="index-lede">{{ len .Pages }} {{ if eq (len .Pages) 1 }}letter{{ else }}letters{{ end }}. <a href="{{ "posts/" | relURL }}">All letters &rarr;</a></p>
+    {{- end }}
+  </header>
+  {{- range .Pages.ByDate.Reverse.GroupByDate "2006" }}
+  <section class="year" aria-label="{{ .Key }}">
+    <h2 class="year-mark">{{ .Key }}</h2>
+    <ol class="rows">
+      {{- range .Pages }}
+      <li>
+        <a class="row" href="{{ .RelPermalink }}">
+          <time class="row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+          <span class="row-main"><span class="row-title">{{ .Title }}</span>{{ with .Params.summary }}<span class="row-sum">{{ . | truncate 160 }}</span>{{ end }}</span>
+          <span class="row-cat">{{ with .Params.categories }}{{ index . 0 }}{{ end }}</span>
+        </a>
+      </li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+</main>
+{{ partial "studio/foot.html" . }}
+</body>
+</html>

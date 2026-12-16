@@ -1,0 +1,4 @@
+{{- /* The ember is the full stop: a line or title followed by the amber diamond (.ember) loses one trailing period here, so the
+       diamond is never a second stop. A line with no period is left as it is. */ -}}
+{{- $s := strings.TrimRight " " (string .) -}}
+{{- return strings.TrimSuffix "." $s -}}

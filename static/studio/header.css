@@ -1,0 +1,188 @@
+/* The header (crew A, Dec 1 2026): the glass's header (dkonstudios dev/spine faces/page/head.css, Rick's Figma, Nov 26 2026) built 1:1, one Figma
+   unit is one CSS px (--u), with only Rick's changes (Dec 1 2026): LEFT home in the + new panel, then the section tabs PRINCIPLES, PROPERTIES, HISTORY, ABOUT;
+   CENTRE DKON STUDIOS in the notch that rises through a lip above the bar, the notch widened to hold it; RIGHT the strip cut on the diagonal, now
+   three links out (YouTube, Patreon, mail). The ring, its grid, the date and the countdown are gone.
+   One angle for every diagonal: --cut, atan(5/20), Rick's constant (a 60x20 tab with its top corners in by 5).
+   Narrowing: from 943 px down the section tabs ride a band under the bar (PRIME, Dec 1 2026); under
+   463 px DKON STUDIOS stands on two lines (it does not fit one line at the glass's size there). Reads tokens.css; the grain is grain.svg beside it. */
+
+:root {
+  --u: 1px;   /* one unit of Rick's Figma: his tab is 60x20 units and 60x20 px on the page (Rick, Nov 26 2026) */
+  --go-hair: 1px;   /* a hairline (the glass's tokens) */
+  --go-head-lip: calc(12 * var(--u));   /* the band over the bar where the notch's top lip shows (11.8 units in his frame) */
+  --go-head-fill: calc(38 * var(--u));   /* the bar: 33.2 units in his frame, then 6 more (Rick, Nov 29 2026: a touch too cramped) */
+  --go-head-h: calc(var(--go-head-lip) + var(--go-head-fill) + var(--go-hair));
+  --go-head-lip-bg: #1E1E1E;   /* the band above the bar, as it stands in Rick's frame */
+  --go-chrome-bg: #0f0f0d; --go-bar-edge: #2e2e2c;   /* the glass's evening skin */
+  --head-h: var(--go-head-h);   /* tokens.css's offset; header.js keeps it live (the bar, and the phone band while it shows) */
+}
+
+/* the bar and its parts: home and the tabs at the left, the notch at its centre whatever is either side, the strip at the right */
+#head { --cut: 14.0362deg;
+  --tan: tan(var(--cut)); --tab-h: calc(20 * var(--u));
+  position: fixed; left: 0; right: 0; top: 0; height: var(--go-head-h); z-index: 6; display: flex; align-items: center; gap: 0; padding: 0 0 0 calc(12 * var(--u));
+  padding-top: calc(env(safe-area-inset-top) + var(--go-head-lip)); box-sizing: border-box; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(180deg, var(--go-head-lip-bg) 0 calc(env(safe-area-inset-top) + var(--go-head-lip)), var(--go-chrome-bg) 0);
+  box-shadow: inset 0 calc(var(--go-hair) * -1) 0 var(--go-bar-edge), 0 6px 18px -2px rgb(0 0 0 / 0.62), 0 2px 4px rgb(0 0 0 / 0.45); min-width: 0;
+  font-family: var(--display); -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }   /* the glass sets none: its type is drawn at the browser's own weight (tokens.css thins the body's) */
+#head { --band: calc(1 * var(--u)); }   /* every neighbour shares a parallel cut (home to the first tab, tab to tab, the strip's pieces):
+   the boxes 1 apart, so with the 5 the slope gives up the band is 6 units across, as in Rick's comp */
+#head .hleft { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--band); }   /* home to the first tab: the parallel cut */
+#head .ow-tabs { flex: none; display: flex; gap: var(--band); margin: 0; padding: 0; }
+#head .hright { margin-left: auto; flex: none; display: flex; align-items: center; align-self: stretch; gap: 0; padding-right: calc(9 * var(--u)); }
+#head .ow-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* a name for the reader, not the eye */
+
+/* the panels. Every panel is one shape on the constant angle, drawn as two layers: ::before is the whole shape painted with the stroke's gradient,
+   ::after the shape inset by the stroke (a slanted side moves in by w·sec) painted with the fill's gradient over the full height, so only the 1-unit band
+   shows the stroke, as Figma's inside stroke does. Each corner is rounded by a curve whose ends sit r·(sec ∓ t) from the vertex along its two edges
+   (the tangent points of a circle of radius r there). A side is set by its foot's inset (--l1, --r1) and its slope (--tl, --tr: + leans in going up,
+   as a tab's sides do; - leans out, as the notch's do; 0 is upright).
+   The lit tab (Rick's Figma): 60x20, radius 2; fill top #36281A to bottom #605245; stroke 1, inside, top #495766 to bottom #83644F; drop shadow 0 0,
+   blur 4.6, #1D1612 at 14%; noise multi 0.5, 100%, 7% (grain.svg). Not lit: fill from the bottom #2C241C to #1F1B16 at 91%, stroke from the bottom
+   #524237 to the top #33383D; its shadow and noise taken as the lit tab's. Text: the lit ink #E9C29C, the others' #A99077, read off his pixels. */
+#head .ow-tab, #head .ow-link {
+  --h: var(--tab-h); --tl: var(--tan); --tr: var(--tan); --l1: 0px; --r1: 0px; --r: calc(2 * var(--u)); --w: calc(1 * var(--u));
+  --secl: sqrt(1 + var(--tl) * var(--tl)); --secr: sqrt(1 + var(--tr) * var(--tr));
+  --sinl: calc(var(--tl) / var(--secl)); --cosl: calc(1 / var(--secl)); --sinr: calc(var(--tr) / var(--secr)); --cosr: calc(1 / var(--secr));
+  --in: calc(var(--h) * var(--tan));
+  --edge-a: #33383D; --edge-b: #524237; --fill-a: #1F1B16; --fill-a-at: 9%; --fill-b: #2C241C;
+  --grain: url(grain.svg); --lift: drop-shadow(0 0 calc(4.6 * var(--u)) rgb(29 22 18 / 0.14));
+  position: relative; isolation: isolate; flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--h); margin: 0; padding: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: none; color: #A99077; filter: var(--lift); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-family: var(--display); font-stretch: 100%; font-size: calc(8 * var(--u)); font-weight: 500; letter-spacing: 0.13em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+#head .ow-tab { transition: color 0.12s; }   /* the glass's tile hover (--go-tile-soft-s) */
+#head .ow-tab::before, #head .ow-tab::after, #head .ow-link::before, #head .ow-link::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  --tlx: calc(var(--l1) + var(--tl) * (var(--h) - var(--e)) + var(--e) * var(--secl)); --tly: var(--e);
+  --blx: calc(var(--l1) + var(--tl) * var(--e) + var(--e) * var(--secl)); --bly: calc(var(--h) - var(--e));
+  --trx: calc(100% - var(--r1) - var(--tr) * (var(--h) - var(--e)) - var(--e) * var(--secr)); --try: var(--e);
+  --brx: calc(100% - var(--r1) - var(--tr) * var(--e) - var(--e) * var(--secr)); --bry: calc(var(--h) - var(--e));
+  --dtl: calc(var(--rr) * (var(--secl) - var(--tl))); --dbl: calc(var(--rr) * (var(--secl) + var(--tl)));
+  --dtr: calc(var(--rr) * (var(--secr) - var(--tr))); --dbr: calc(var(--rr) * (var(--secr) + var(--tr)));
+  clip-path: shape(from calc(var(--tlx) + var(--dtl)) var(--tly),
+    line to calc(var(--trx) - var(--dtr)) var(--try),
+    curve to calc(var(--trx) + var(--dtr) * var(--sinr)) calc(var(--try) + var(--dtr) * var(--cosr)) with var(--trx) var(--try),
+    line to calc(var(--brx) - var(--dbr) * var(--sinr)) calc(var(--bry) - var(--dbr) * var(--cosr)),
+    curve to calc(var(--brx) - var(--dbr)) var(--bry) with var(--brx) var(--bry),
+    line to calc(var(--blx) + var(--dbl)) var(--bly),
+    curve to calc(var(--blx) + var(--dbl) * var(--sinl)) calc(var(--bly) - var(--dbl) * var(--cosl)) with var(--blx) var(--bly),
+    line to calc(var(--tlx) - var(--dtl) * var(--sinl)) calc(var(--tly) + var(--dtl) * var(--cosl)),
+    curve to calc(var(--tlx) + var(--dtl)) var(--tly) with var(--tlx) var(--tly),
+    close); }
+/* where shape() is not (before Chrome 135 and Safari 18.4): the same shape with square corners, the same angle and insets */
+@supports not (clip-path: shape(from 0 0, line to 1px 1px)) {
+  #head .ow-tab::before, #head .ow-tab::after, #head .ow-link::before, #head .ow-link::after {
+    clip-path: polygon(var(--tlx) var(--tly), var(--trx) var(--try), var(--brx) var(--bry), var(--blx) var(--bly)); }
+}
+#head .ow-tab::before, #head .ow-link::before { --e: 0px; --rr: var(--r); background: var(--grain), linear-gradient(180deg, var(--edge-a), var(--edge-b)); }
+#head .ow-tab::after, #head .ow-link::after { --e: var(--w); --rr: calc(var(--r) - var(--w)); background: var(--grain), linear-gradient(180deg, var(--fill-a) var(--fill-a-at, 0%), var(--fill-b)); }
+/* lit: the section the reader is in (the stage's studio:section; home for top and tree) */
+#head .ow-tab.on { --edge-a: #495766; --edge-b: #83644F; --fill-a: #36281A; --fill-a-at: 0%; --fill-b: #605245; color: #E9C29C; }
+/* not in the Figma: a panel not lit answers a hover with the lit ink */
+#head .ow-tab:hover:not(.on), #head .ow-link:hover { color: #E9C29C; }
+#head .ow-tab:focus-visible, #head .ow-link:focus-visible { outline: 1px solid var(--amber); outline-offset: 2px; }
+#head .ow-tabs > .ow-tab { min-width: calc(60 * var(--u)); }
+/* the tabs flip (Rick, Dec 1 2026, 11:30 PM): "HOME button is shaped like this: |__/. so the FIRST section ( PRIME ), etc. needs to start with
+   /----\ narrow on top fat at bottom, then MORSE inverted, then back to /---\, etc." The first tab and every odd one lean in going up (narrow on top);
+   the second and every even one lean out, their feet inset by the slope. Every neighbour meets in a parallel cut */
+#head .ow-tabs > .ow-tab:nth-child(even of .ow-tab) { --tl: calc(-1 * var(--tan)); --tr: calc(-1 * var(--tan)); --l1: calc(var(--h) * var(--tan)); --r1: calc(var(--h) * var(--tan)); }
+#head .ow-tab-name { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; padding: 0 calc(var(--in) + 6 * var(--u)); text-align: center; }
+/* home, in the glass's + new panel (Rick's comp): 30x20, upright on its left; its right side leans out at the top, |_/, parallel to the first tab's left side,
+   so home and the tab read as one block cut on the diagonal, a parallel band of 6 units between them.
+   The house is drawn as the strip's icons are: 13 units, stroke 1.3, the panel's ink */
+#head .hleft > .ow-home { --tl: 0; --tr: calc(-1 * var(--tan)); --r1: calc(var(--h) * var(--tan)); width: calc(30 * var(--u)); min-width: 0; padding: 0 calc(var(--in) / 2) 0 0; }
+#head .ow-home svg, #head .ow-link svg { flex: none; width: calc(13 * var(--u)); height: calc(13 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.3; }
+
+/* the stacking (Rick, Nov 22 2026): DKON highest, the bar under it, the page under that. The notch's shadow is a drop-shadow on a layer
+   around it, since its own clip-path would cut one off */
+.ow-logo-lift { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 2; pointer-events: none; filter: drop-shadow(0 calc(3 * var(--u)) calc(4.2 * var(--u)) rgb(0 0 0 / 0.52)); }
+/* the lip and the notch are ONE shape (Rick, Nov 29 2026): one gradient from the lip's lighter grey down to the notch's foot, one grain, one shadow,
+   so the notch never shadows the lip. The notch (Rick's Figma, Nov 26 2026): wider at the top, each side coming in on the constant angle, square corners
+   (no radius on his layer). It rises from the page's top through the lip and ends 5 units above the bar's foot. Fill: linear, from the bottom #0E0E0D
+   to #0F0F0D at 91%; its stroke is switched off in his file. Drop shadow 0 3, blur 4.2, #000000 at 52% (on .ow-logo-lift, since a clip-path would cut
+   it off). Noise: multi, 0.5, 100%, 7%.
+   Its width (Rick, Dec 1 2026: "wider and says dkon studios"): the glass's 120 held the 61.5-unit DKON, so the wordmark keeps the margin it had to the
+   slanted walls at its foot. --notch-w = the wordmark's width + 58.5, plus the slope's share of any height past DKON's: 239.2 units for DKON STUDIOS
+   on one line, 165.3 for the phone's two lines */
+#head { --wm-k: calc(61.5 / 61);   /* the glass's wordmark: its 61-unit drawing set 61.5 wide */
+  --notch-s: 1;   /* the notch's and its wordmark's scale: 1, the glass's size, except on the narrowest phones (below) */
+  --wm-w: calc(179.26 * var(--wm-k) * var(--u)); --wm-h: calc(10 * var(--wm-k) * var(--u));
+  --notch-w: calc(var(--notch-s) * (var(--wm-w) + 58.5 * var(--u) + (var(--wm-h) - 10 * var(--wm-k) * var(--u)) * var(--tan))); }
+.ow-logo { --h: calc(var(--go-head-lip) + var(--go-head-fill) - 4 * var(--u)); --in: calc(var(--h) * var(--tan)); --top: env(safe-area-inset-top); --lip: calc(var(--top) + var(--go-head-lip));
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: var(--notch-w); height: calc(var(--h) + var(--top)); isolation: isolate;
+  box-sizing: border-box; padding-top: var(--lip); display: flex; align-items: center; justify-content: center;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--in)) 100%, var(--in) 100%); pointer-events: auto; white-space: nowrap; }
+/* the one shape, drawn behind the notch's box across the page's width */
+.ow-logo-lift::before { content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: 0; pointer-events: none;
+  --h: calc(var(--go-head-lip) + var(--go-head-fill) - 4 * var(--u)); --in: calc(var(--h) * var(--tan)); --top: env(safe-area-inset-top); --lip: calc(var(--top) + var(--go-head-lip));
+  --half: calc(var(--notch-w) / 2); --lx: calc(var(--go-head-lip) * var(--tan)); height: calc(var(--h) + var(--top));
+  background: url(grain.svg), linear-gradient(180deg, var(--go-head-lip-bg) var(--top), #0E0E0D 100%);
+  clip-path: polygon(0 0, 100% 0, 100% var(--lip), calc(50% + var(--half) - var(--lx)) var(--lip), calc(50% + var(--half) - var(--in)) 100%,
+    calc(50% - var(--half) + var(--in)) 100%, calc(50% - var(--half) + var(--lx)) var(--lip), 0 var(--lip)); }
+/* the wordmark: DKON is the glass's own drawing (Archivo, 13, width 125, Light 300, letter spacing 39%, outlined: measured against the font to 0.02
+   unit); STUDIOS is outlined from the same font at the same settings, set after a typed space, so the word gap is the one that type gives.
+   Its copper and its shadow are read off his pixels (#96714C at the top to #7B5D46 at the foot, a dark shadow under it), waiting for his values */
+.ow-logo .ow-wordmark { display: block; width: calc(var(--notch-s) * var(--wm-w)); height: calc(var(--notch-s) * var(--wm-h)); filter: drop-shadow(0 calc(1 * var(--u)) calc(0.6 * var(--u)) rgb(0 0 0 / 0.75)); }
+.ow-logo .wm-stack { display: none; }
+.ow-wordmark .wm-top { stop-color: #96714C; } .ow-wordmark .wm-foot { stop-color: #7B5D46; }
+
+/* the strip (his comp): three links out, 33x20 each, one strip cut on the diagonal: the first upright at its left, the last upright at its right,
+   every cut between them leaning out at the top on the constant angle, so each pair of neighbours shares a parallel band (6 units) */
+#head .ow-icons { flex: none; display: flex; align-items: center; gap: var(--band); }
+#head .ow-icons > .ow-link { --tl: var(--tan); --tr: calc(-1 * var(--tan)); --r1: calc(var(--h) * var(--tan)); width: calc(33 * var(--u)); min-width: 0; }
+#head .ow-icons > .ow-link:first-child { --tl: 0; }
+#head .ow-icons > .ow-link:last-child { --tr: 0; --r1: 0px; }
+
+@media (max-width: 700px) {
+  #head { padding-left: 8px; }
+  #head .hright { padding-right: 8px; }
+}
+
+/* the phone (PRIME, Dec 1 2026): the bar holds home, the notch and the links; the section tabs ride a band of their own under it, the same cut panels
+   centred, on the bar's ground, the bar's foot (its edge and shadow) moved under the band. It hides on a scroll down and comes back on a scroll up
+   (header.js), and shows at the top of the page. From 943 px down (crew H, Dec 1 2026, four tabs): the four tabs end 344 units in, and under 944 px that
+   comes within 8 units of the notch's top corner (measured at 1440 down to 900), so the band starts there.
+   The bar's ground moves to a layer of its own so the band can slide up behind it. The band is the tabs' own height and the glass's 6 of room
+   above and below (the scroller's pad, that kept their shadow in), 32 units */
+@media (max-width: 943px) {
+  :root { --head-band: calc(32 * var(--u)); --head-h: calc(var(--go-head-h) + var(--head-band)); }
+  #head { background: none; box-shadow: none; }
+  #head::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, var(--go-head-lip-bg) 0 calc(env(safe-area-inset-top) + var(--go-head-lip)), var(--go-chrome-bg) 0);
+    transition: box-shadow 0s linear 0s; }
+  #head.band-off::before { box-shadow: inset 0 calc(var(--go-hair) * -1) 0 var(--go-bar-edge); transition-delay: 0.22s; }   /* its edge back once the band is in */
+  #head .ow-tabs { position: absolute; left: 0; right: 0; top: 100%; z-index: -2; height: var(--head-band); box-sizing: border-box; justify-content: center; align-items: center;
+    background: var(--go-chrome-bg); box-shadow: inset 0 calc(var(--go-hair) * -1) 0 var(--go-bar-edge), 0 6px 18px -2px rgb(0 0 0 / 0.62), 0 2px 4px rgb(0 0 0 / 0.45);
+    transform: translateY(0); transition: transform 0.22s cubic-bezier(.3, .7, .3, 1); }
+  #head.band-off .ow-tabs { transform: translateY(-100%); }
+  #head.band-off .ow-tabs:focus-within { transform: translateY(0); }
+}
+@media (max-width: 943px) and (prefers-reduced-motion: reduce) { #head .ow-tabs { transition: none; } }
+
+/* under 463 px DKON STUDIOS on one line, at the glass's size, comes within 8 units of the strip: the two words stand on two lines, the same glyphs,
+   the size and the tracking, STUDIOS under DKON, a line gap of 6.1 (DKON's foot to STUDIOS's top, near the gaps between DKON's own letters) */
+@media (width < 463px) {
+  #head { --wm-w: calc(102.14 * var(--wm-k) * var(--u)); --wm-h: calc(25 * var(--wm-k) * var(--u)); }
+  .ow-logo .wm-one { display: none; }
+  .ow-logo .wm-stack { display: block; }
+}
+
+/* the narrowest phones (Dec 1 2026, design reading finding 2): under 389 px the stacked notch came within 8 units of the strip (1.2 at 375, -6.3 at
+   360). Only the notch and its wordmark scale, by one variable (--notch-s, on the notch's width and the wordmark, not its height: the lip and the foot
+   stay the bar's); everything else in the header stays 1:1. Measured: 0.82 keeps 8.6 units clear at 360 and 16 at 375; under 352 px 0.62 keeps 15
+   at 340 and 5 at 320 (tight, never overlapping) */
+@media (width < 389px) { #head { --notch-s: .82; } }
+@media (width < 352px) { #head { --notch-s: .62; } }
+
+/* a thumb's target (Dec 1 2026, design reading finding 5): on touch each header link has an invisible hit area 44 px high, extended up and down
+   only, so its neighbours (1 unit away at the sides) never lose a tap to it. The panels stay the glass's 20 units, visibly. In the bar the area runs
+   to the bar's foot and no further; in the phone band it starts at the band's top and runs down past the band, so the bar's and the band's never
+   overlap. A hidden band takes no taps */
+#head .hit { display: none; }
+@media (pointer: coarse) {
+  #head .hit { display: block; position: absolute; left: 0; right: 0; bottom: calc(-1 * (var(--go-head-fill) + var(--go-hair) - var(--tab-h)) / 2); height: 44px; }
+}
+@media (pointer: coarse) and (max-width: 943px) {
+  #head .ow-tabs .hit { bottom: auto; top: calc(-1 * (var(--head-band) - var(--tab-h)) / 2); }
+  #head.band-off .ow-tabs:not(:focus-within) .hit { display: none; }
+}

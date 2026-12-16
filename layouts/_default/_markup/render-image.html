@@ -1,0 +1,11 @@
+{{- /* images in the letters: base-aware src, the file's own size (no layout jump), lazy; a title becomes a caption */ -}}
+{{- $u := .Destination -}}
+{{- $w := 0 }}{{ $h := 0 -}}
+{{- if and (hasPrefix $u "/") (not (hasPrefix $u "//")) -}}
+  {{- $f := printf "static%s" $u -}}
+  {{- if and (fileExists $f) (not (hasSuffix $u ".svg")) }}{{ with images.Config $f }}{{ $w = .Width }}{{ $h = .Height }}{{ end }}{{ end -}}
+  {{- $u = strings.TrimPrefix "/" $u | relURL -}}
+{{- end -}}
+{{- if .Title }}<span class="figure">{{ end -}}
+<img src="{{ $u | safeURL }}" alt="{{ .PlainText }}"{{ if gt $w 0 }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
+{{- with .Title }}<span class="caption">{{ . }}</span></span>{{ end -}}

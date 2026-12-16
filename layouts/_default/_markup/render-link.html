@@ -1,0 +1,5 @@
+{{- /* links in the letters: a root path in the content ("/posts/x/") becomes base-aware, so the site works under any base path */ -}}
+{{- $u := .Destination -}}
+{{- if and (hasPrefix $u "/") (not (hasPrefix $u "//")) }}{{ $u = strings.TrimPrefix "/" $u | relURL }}{{ end -}}
+<a href="{{ $u | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if hasPrefix $u "http" }} rel="noopener"{{ end }}>{{ .Text }}</a>
+{{- /* */ -}}

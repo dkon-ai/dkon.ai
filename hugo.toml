@@ -1,0 +1,18 @@
+baseURL = "https://dkon.ai/"
+locale = "en-us"
+title = "DKON STUDIOS"
+
+[outputs]
+home    = ['html', 'rss']
+section = ['html', 'rss']
+
+[params]
+  description = "A design futures technologist and DKON, the synthetic creative substrate he's raising, making stories in Boise, Idaho. Locally sourced, ethically raised."
+
+[markup]
+  [markup.highlight]
+    style = "monokai"
+    lineNos = false
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
